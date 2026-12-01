@@ -72,6 +72,17 @@ export function createRenderer(canvas) {
       if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.stroke();
+    // foam edge
+    ctx.strokeStyle = 'rgba(235,248,255,0.5)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let a = 0; a <= Math.PI * 2; a += 0.05) {
+      const r = WORLD.radius + 3 + Math.sin(a * 10 + t * 3) * 3;
+      const x = WORLD.centerX + Math.cos(a) * r - cam.x;
+      const y = WORLD.centerY + Math.sin(a) * r - cam.y;
+      if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
     // darker grass patches
     ctx.fillStyle = PALETTE.grassDark;
     for (let i = 0; i < 12; i++) {
@@ -88,24 +99,58 @@ export function createRenderer(canvas) {
     for (const r of state.resources) {
       const sx = r.x - cam.x, sy = r.y - cam.y;
       if (r.type === RES_TREE) {
+        // trunk
+        ctx.fillStyle = '#5a3a1a';
+        ctx.fillRect(sx - 4, sy - 2, 8, r.radius + 6);
+        // canopy shadow
+        ctx.fillStyle = PALETTE.grassDark;
+        ctx.beginPath(); ctx.arc(sx + 2, sy - 4, r.radius + 2, 0, Math.PI * 2); ctx.fill();
+        // canopy
         ctx.fillStyle = PALETTE.tree;
-        ctx.beginPath(); ctx.arc(sx, sy, r.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx, sy - 6, r.radius, 0, Math.PI * 2); ctx.fill();
+        // highlight
         ctx.fillStyle = PALETTE.treeLight;
-        ctx.beginPath(); ctx.arc(sx - 4, sy - 4, r.radius * 0.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx - 5, sy - 10, r.radius * 0.5, 0, Math.PI * 2); ctx.fill();
       } else if (r.type === RES_STONE) {
+        // faceted rock
         ctx.fillStyle = PALETTE.stone;
-        ctx.beginPath(); ctx.arc(sx, sy, r.radius, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#999';
-        ctx.beginPath(); ctx.arc(sx - 3, sy - 3, r.radius * 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(sx - r.radius, sy + r.radius * 0.3);
+        ctx.lineTo(sx - r.radius * 0.4, sy - r.radius);
+        ctx.lineTo(sx + r.radius * 0.5, sy - r.radius * 0.7);
+        ctx.lineTo(sx + r.radius, sy + r.radius * 0.2);
+        ctx.lineTo(sx + r.radius * 0.2, sy + r.radius);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#9a9a9a';
+        ctx.beginPath();
+        ctx.moveTo(sx - r.radius * 0.4, sy - r.radius);
+        ctx.lineTo(sx + r.radius * 0.5, sy - r.radius * 0.7);
+        ctx.lineTo(sx + r.radius * 0.1, sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#555';
+        ctx.lineWidth = 1;
+        ctx.stroke();
       } else {
-        ctx.fillStyle = PALETTE.berry;
-        ctx.beginPath(); ctx.arc(sx, sy, r.radius, 0, Math.PI * 2); ctx.fill();
+        // bush cluster distinct from grass
+        ctx.fillStyle = '#2f5a2a';
+        ctx.beginPath(); ctx.arc(sx, sy, r.radius + 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = PALETTE.treeLight;
+        ctx.beginPath(); ctx.arc(sx - 4, sy - 3, r.radius * 0.7, 0, Math.PI * 2); ctx.fill();
         // berries
-        ctx.fillStyle = '#ff5577';
+        ctx.fillStyle = PALETTE.berry;
         for (let i = 0; i < (r.berries || 3); i++) {
           const a = i * 2.1;
           ctx.beginPath();
-          ctx.arc(sx + Math.cos(a) * 6, sy + Math.sin(a) * 6, 3, 0, Math.PI * 2);
+          ctx.arc(sx + Math.cos(a) * 5, sy + Math.sin(a) * 5, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#ff5577';
+        for (let i = 0; i < (r.berries || 3); i++) {
+          const a = i * 2.1 + 0.5;
+          ctx.beginPath();
+          ctx.arc(sx + Math.cos(a) * 3, sy + Math.sin(a) * 3, 2, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -117,6 +162,12 @@ export function createRenderer(canvas) {
     for (const s of state.structures) {
       const sx = s.x - cam.x, sy = s.y - cam.y;
       if (s.type === STRUCT_CAMPFIRE) {
+        // stone ring
+        ctx.fillStyle = '#6a6a6a';
+        for (let i = 0; i < 8; i++) {
+          const a = i * Math.PI / 4;
+          ctx.beginPath(); ctx.arc(sx + Math.cos(a) * 16, sy + Math.sin(a) * 16, 4, 0, Math.PI * 2); ctx.fill();
+        }
         // base
         ctx.fillStyle = '#5a3a1a';
         ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.fill();
@@ -153,15 +204,25 @@ export function createRenderer(canvas) {
     for (const e of state.enemies) {
       const sx = e.x - cam.x, sy = e.y - cam.y;
       const flash = e.flash > 0;
+      // legs
+      ctx.fillStyle = flash ? '#fff' : '#3a1f5a';
+      for (let i = 0; i < 4; i++) {
+        const lx = sx - 8 + i * 5;
+        ctx.fillRect(lx, sy + 6, 3, 10);
+      }
+      // body
       ctx.fillStyle = flash ? '#fff' : PALETTE.enemy;
-      ctx.beginPath(); ctx.arc(sx, sy, 15, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = flash ? '#fff' : PALETTE.enemyLight;
-      ctx.beginPath(); ctx.arc(sx - 4, sy - 4, 7, 0, Math.PI * 2); ctx.fill();
-      // eyes
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(sx + 4, sy - 2, 2.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#222';
-      ctx.beginPath(); ctx.arc(sx + 5, sy - 2, 1.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(sx, sy, 16, 11, 0, 0, Math.PI * 2); ctx.fill();
+      // head
+      ctx.fillStyle = flash ? '#fff' : '#4a2a70';
+      ctx.beginPath(); ctx.arc(sx + 10, sy - 6, 8, 0, Math.PI * 2); ctx.fill();
+      // red eyes
+      ctx.fillStyle = '#ff3333';
+      ctx.beginPath(); ctx.arc(sx + 13, sy - 8, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 13, sy - 3, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#111';
+      ctx.beginPath(); ctx.arc(sx + 14, sy - 8, 1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + 14, sy - 3, 1, 0, Math.PI * 2); ctx.fill();
     }
   }
 
@@ -171,10 +232,19 @@ export function createRenderer(canvas) {
     const sx = p.x - cam.x, sy = p.y - cam.y;
     if (p.invulnerable > 0 && Math.floor(p.invulnerable * 10) % 2 === 0) return;
     // body
+    ctx.fillStyle = '#7a5a3a';
+    ctx.beginPath(); ctx.ellipse(sx, sy + 2, 10, 12, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = PALETTE.player;
-    ctx.beginPath(); ctx.arc(sx, sy, PLAYER.radius, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(sx, sy, 9, 11, 0, 0, Math.PI * 2); ctx.fill();
+    // head
+    ctx.fillStyle = '#e8c090';
+    ctx.beginPath(); ctx.arc(sx, sy - 12, 7, 0, Math.PI * 2); ctx.fill();
+    // eyes
+    ctx.fillStyle = '#222';
+    ctx.beginPath(); ctx.arc(sx + p.facingX * 3 - 2, sy - 13, 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx + p.facingX * 3 + 2, sy - 13, 1.2, 0, Math.PI * 2); ctx.fill();
     // facing indicator
-    ctx.strokeStyle = '#fff';
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(sx, sy);
@@ -210,7 +280,8 @@ export function createRenderer(canvas) {
       if (s.type !== STRUCT_CAMPFIRE || s.fuel <= 0) continue;
       const sx = s.x - state.camera.x, sy = s.y - state.camera.y;
       const grd = ctx.createRadialGradient(sx, sy, 0, sx, sy, STRUCTURE.campfire.lightRadius);
-      grd.addColorStop(0, 'rgba(255,140,60,0.35)');
+      grd.addColorStop(0, 'rgba(255,170,80,0.6)');
+      grd.addColorStop(0.3, 'rgba(255,140,60,0.35)');
       grd.addColorStop(1, 'rgba(255,140,60,0)');
       ctx.fillStyle = grd;
       ctx.fillRect(sx - STRUCTURE.campfire.lightRadius, sy - STRUCTURE.campfire.lightRadius, STRUCTURE.campfire.lightRadius * 2, STRUCTURE.campfire.lightRadius * 2);

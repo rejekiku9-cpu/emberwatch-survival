@@ -14,7 +14,7 @@ export const RESOURCE = {
 };
 
 export const STRUCTURE = {
-  campfire: { cost: { wood: 5, stone: 3 }, radius: 20, fuelMax: 120, fuelDrain: 0.9, lightRadius: 200 },
+  campfire: { cost: { wood: 5, stone: 3 }, radius: 20, fuelMax: 120, fuelDrain: 0.9, lightRadius: 280 },
   wall: { cost: { wood: 4 }, width: 40, height: 40, hp: 20 },
 };
 

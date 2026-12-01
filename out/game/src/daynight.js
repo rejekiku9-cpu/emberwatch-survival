@@ -13,7 +13,7 @@ export function lightLevel(world) {
   const t = timeOfDay(world);
   if (t < DAY.dayEnd) return 1;
   if (t < DAY.duskEnd) return 1 - (t - DAY.dayEnd) / (DAY.duskEnd - DAY.dayEnd) * 0.7;
-  if (t < DAY.nightEnd) return 0.3;
-  return 0.3 + (t - DAY.nightEnd) / (1 - DAY.nightEnd) * 0.7;
+  if (t < DAY.nightEnd) return 0.45;
+  return 0.45 + (t - DAY.nightEnd) / (1 - DAY.nightEnd) * 0.55;
 }
 export function isNight(world) { return phase(world) === 'night'; }
