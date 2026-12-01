@@ -1,0 +1,2 @@
+note: this kit copy is level 77 and https://make.fun is at level 79: a current kit reads, bundles or sends what this copy cannot. Download it again, from the directory that holds best-survival-game-20261130-2200-kit/: curl -sSL "https://make.fun/c/best-survival-game-20261130-2200/kit" | tar xz
+makefun anchor 92ef8880f46e5d7f4115aef8a7bf436f8f566ea4 round 34424218
