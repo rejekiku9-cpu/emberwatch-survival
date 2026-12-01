@@ -1,22 +1,17 @@
 # Emberwatch
 
-A 2D top-down survival game built with vanilla JavaScript and HTML5 Canvas.
+A top-down survival game: gather, craft, build defenses, survive the nights.
+Built for the [make.fun bounty best-survival-game-20261130-2200](https://make.fun/bounty/best-survival-game-20261130-2200).
 
-You are a lone wanderer on a procedurally generated island. Keep your campfire alive through the nights: gather wood, stone and berries, craft tools, walls and cooked food, and survive the shadow wolves that hunt after dark.
+![Competition](https://make.fun/badge/best-survival-game-20261130-2200.svg)
+![Rank](https://make.fun/badge/best-survival-game-20261130-2200/rejekiku9-cpu/emberwatch-survival/rank.svg)
+![Reward](https://make.fun/badge/best-survival-game-20261130-2200/rejekiku9-cpu/emberwatch-survival/reward.svg)
 
-## Controls
-- WASD / Arrow keys: move
-- Mouse: aim
-- Left click / Space: attack (chop, mine, fight)
-- E: gather berries / interact
-- C: crafting menu
-- F: place campfire
-- Q: place wall
-- R: eat
-- P / Esc: pause
+## Play
+`node main.ts` (uses the kit harness) or serve `game/` statically and open `index.html`.
 
-## Run locally
-```
-node serve.ts
-```
-Open http://localhost:8080. Use `?seed=N` for a fixed world and `?shot=start|play|night|end` for screenshot scenes.
+## Features
+- Resource gathering (wood, stone, berries), crafting, hunger/HP loops
+- Day/night cycle with campfire glow and night enemies
+- Progression toward an end-game state (day 6+)
+- Particle effects and audio
